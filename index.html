@@ -280,6 +280,10 @@ body.edit main{padding-bottom:110px}
 .opts button{border-radius:16px;padding:16px;font:700 18px var(--s);background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
 .opts button.ok{background:#2ecc71;border-color:#fff;animation:pls .6s 2}.opts button.bad{background:#e74c3c;animation:shk .4s}
 .qh{max-width:18ch}
+.gbox{width:min(80vw,300px);height:270px;display:grid;place-items:center;animation:none;filter:none;transform:none}
+.gbox span{display:block;transform:scale(var(--s,1));filter:drop-shadow(0 14px 20px rgba(0,0,0,.4));animation:gfl 2s ease-in-out infinite}
+.gbox.hit{animation:none}.gbox.hit span{animation:gh .45s}
+.gdots{display:flex;gap:10px}.gdots i{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.3);transition:.3s}.gdots i.on{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.3)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style></head><body>
 <canvas id="snow"></canvas>
@@ -389,7 +393,7 @@ let lp=0;$('#story').addEventListener('pointermove',e=>{if(!$('#story').classLis
 $('#story').addEventListener('pointerdown',e=>{if($('#story').classList.contains('v2'))spark(e.clientX,e.clientY,6)});
 function spark(x,y,n,ch){ch=ch||['✦','✨','❤'];for(let k=0;k<n;k++){const s=document.createElement('span');s.className='trail';s.textContent=ch[Math.random()*ch.length|0];s.style.cssText=`left:${x}px;top:${y}px;--dx:${(Math.random()-.5)*120}px`;$('#story').appendChild(s);setTimeout(()=>s.remove(),900)}}
 function vfx(sl){const q=x=>sl.querySelector(x),G=$('#story').classList.contains('gold'),T=(f,t)=>TM.push(setTimeout(f,t));
- if(q('.bw')){snd('ta');for(let k=0;k<(G?7:4);k++)T(()=>fw(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.35)),k*450);T(()=>{if(cur===0)go(1)},4800)}
+ if(q('.bw')){snd('ta');for(let k=0;k<(G?7:4);k++)T(()=>fw(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.35)),k*450);T(()=>{if(cur===0)go(1)},7000)}
  if(q('.bigheart')){snd('ta');for(let k=0;k<5;k++)T(()=>fw(innerWidth*Math.random(),innerHeight*(.15+Math.random()*.4)),k*500)}
  if(G&&!q('.paper')&&!q('.ph3')&&!q('.bw'))burst(10)}
 function write(el,start){const ws=[...el.querySelectorAll('.hw')];if(!ws.length)return start;
@@ -460,11 +464,11 @@ function sky(sl){const s=sl.querySelector('.sky'),cv=s.querySelector('canvas'),c
 function tree(sl){const bs=[...sl.querySelectorAll('.tree b')],n=sl.querySelector('.bignum');cnt(n,+n.dataset.v,1200,'');let k0=0;
  bs.forEach((b,k)=>b.onpointerdown=()=>{if(b.classList.contains('on'))return;b.classList.add('on');snd('note',[523,587,659,784,880,1047][k%6]);if(++k0==bs.length){sl.querySelector('.tstar').classList.add('on');snd('ta');burst(24);for(let j=0;j<5;j++)TM.push(setTimeout(()=>fw(innerWidth*rnd(.2,.8),innerHeight*rnd(.15,.45)),j*350))}})}
 function env(sl){const e=sl.querySelector('.env'),w=e.querySelector('.hand');let o=false;e.onpointerdown=()=>{if(o)return;o=true;e.classList.add('open');snd('pop');TM.push(setTimeout(()=>{snd('ta');write(w,.1)},900))}}
-function gbox(sl){const b=sl.querySelector('.gbox'),tk=sl.querySelector('.tkt'),sd=sl.querySelector('.slider');let n=0;
- b.onclick=e=>{e.stopPropagation();n++;snd('note',380+n*120);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');b.style.setProperty('--s',1+n*.1);navigator.vibrate&&navigator.vibrate(20);
-  if(n>=5){LK=Date.now()+700;snd('ta');flash();burst(36);for(let k=0;k<4;k++)TM.push(setTimeout(()=>fw(innerWidth*rnd(.15,.85),innerHeight*rnd(.15,.45)),k*300));b.remove();const t=sl.querySelector('.gtip');if(t)t.remove();tk.classList.remove('hid');sd.classList.remove('hid')}}}
+function gbox(sl){const b=sl.querySelector('.gbox'),tk=sl.querySelector('.tkt'),sd=sl.querySelector('.slider');let n=0;LK=Infinity;
+ b.onclick=e=>{e.stopPropagation();n++;sl.querySelectorAll('.gdots i')[n-1]&&sl.querySelectorAll('.gdots i')[n-1].classList.add('on');snd('note',380+n*120);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');b.style.setProperty('--s',1+n*.1);navigator.vibrate&&navigator.vibrate(20);
+  if(n>=5){LK=Date.now()+700;snd('ta');flash();burst(36);for(let k=0;k<4;k++)TM.push(setTimeout(()=>fw(innerWidth*rnd(.15,.85),innerHeight*rnd(.15,.45)),k*300));b.remove();const t=sl.querySelector('.gtip');if(t)t.remove();const gd=sl.querySelector('.gdots');if(gd)gd.remove();tk.classList.remove('hid');sd.classList.remove('hid')}}}
 function quiz(sl){const o=sl.querySelector('.opts'),ok=+o.dataset.ok;let done=false;o.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(done)return;if(+b.dataset.k==ok){done=true;b.classList.add('ok');snd('ta');burst(20);fw(innerWidth/2,innerHeight*.4)}else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');snd('click');navigator.vibrate&&navigator.vibrate(30)}})}
-$('#nx').onclick=()=>go(1);
+$('#nx').onclick=()=>go(1,1);
 function slides2(i){const d=D[i],n=i+1,dn=dt(i).getDate(),sp=SP.includes(dn),days=Math.max(0,Math.floor((now-new Date(C.juntos))/864e5)),val=d.n===0?days:d.n,
  q=encodeURIComponent((d.s||'')+' '+(d.a||'')),src=d.img||'fotos/'+dn+'.jpg',fr=d.fr||'Escribe aquí vuestra frase',top=d.top||['Tu sonrisa','Tu abrazo','Tu risa'],
  nd=Math.max(0,24-dn),sts=[[d.b1||'Ganas de verte',d.v1||100],[d.b2||'Pensar en ti',d.v2||120],[d.b3||'Suerte de tenerte',d.v3||100]],
@@ -478,7 +482,7 @@ function slides2(i){const d=D[i],n=i+1,dn=dt(i).getDate(),sp=SP.includes(dn),day
  `<img class=pbg src="${src}" onerror="this.remove()"><p class=k>Tu foto del día</p><div class=ph3><div class=tape></div><div class=box><img class=pimg src="${src}" ${imgErr}></div><p class="cap hand" data-w=0 data-late=1>${hw(d.f)}</p></div>`,
  `<div class=paper><div class=tape></div><p class=k2>Una frase solo nuestra</p><p class="hand fz" data-w=.2>${hw(fr)}</p><p class="hand sgn" data-w=.3>${hw('— '+C.de)}</p><div class=seal>❤️</div></div><p class=tip>toca la carta ❤️</p>`,
  d.vid&&`<p class=k>Un momento nuestro</p><div class=vf><video src="${mu(i,'vid')}" playsinline loop></video></div>`,
- `<p class=k>Tus estadísticas conmigo</p><h2>${lt('Estadisticas de hoy',.1)}</h2><div class=bars>${sts.map(([l,v])=>`<div class="br${v>100?' ov':''}" data-v=${v} style="--w:${v}%"><span class=bl>${l}</span><b>0%</b><div class=bt><i></i></div></div>`).join('')}</div>`,
+ `<p class=k>Tus estadísticas conmigo</p><h2>${lt('Estadísticas de hoy',.1)}</h2><div class=bars>${sts.map(([l,v])=>`<div class="br${v>100?' ov':''}" data-v=${v} style="--w:${v}%"><span class=bl>${l}</span><b>0%</b><div class=bt><i></i></div></div>`).join('')}</div>`,
  d.qq&&`<p class=k>¿Te acuerdas?</p><h2 class=qh>${lt(d.qq,.2)}</h2><div class=opts data-ok=${d.qk||1}>${[d.q1,d.q2,d.q3].map((t,k)=>t?`<button data-k=${k+1}>${t}</button>`:'').join('')}</div>`,
  `<p class=k>El dato del día</p><div class=ringw><svg viewBox="0 0 120 120"><circle class=r0 cx=60 cy=60 r=52 /><circle class=r1 pathLength=1 cx=60 cy=60 r=52 /></svg><div class=big data-v=${val}>0</div></div><p class=hand style="font-size:30px" data-w=.2>${hw(d.t)}</p><p class=tip>mantén pulsado el círculo</p>`,
  `<p class=k>Tu top 3 de hoy</p><h2>${lt('Lo que más me gusta de ti',.2)}</h2><ul class=cards>${top.map((x,k)=>`<li class=card style="animation-delay:${(.8+k*.25).toFixed(2)}s"><div class=cf><div class=cb>${['🥇','🥈','🥉'][k]}<small>toca</small></div><div class=cfr>${x}</div></div></li>`).join('')}</ul>`,
@@ -488,14 +492,14 @@ function slides2(i){const d=D[i],n=i+1,dn=dt(i).getDate(),sp=SP.includes(dn),day
  `<p class=k>Pide un deseo</p><div class=sky><canvas></canvas><div class=moon>🌙</div><p class="hand wish" data-w=0 data-late=1>${hw(d.ds||'Que nunca se acabe esto')}</p></div><p class=tip>toca el cielo y pide un deseo 🌠</p>`,
  `<p class=k>Cuenta atrás a Nochebuena</p><div class=cd><span class=bignum data-v=${nd}>0</span><small>${nd==1?'día':'días'}</small></div><div class=tree><div class=tstar>⭐</div><div class=tcone></div>${bulbs}</div><p class=tip>toca las bolas para encender el árbol 🎄</p>`,
  `<p class=k>Una carta para ti</p><div class=env><div class=ebk></div><div class=elet><p class=hand data-w=0 data-late=1>${hw(carta)}</p></div><div class=efr></div><div class=eflap></div></div><p class=tip>toca el sobre ✉️</p>`,
- `<p class=k>Tu regalo de hoy</p><div class=gbox>🎁</div><p class="tip gtip">tócala muchas veces 🎁</p><div class="tkt tk3 hid">${d.gimg?`<img class=gi src="${d.gimg}">`:'<div style="font-size:52px">🎟️</div>'}<div class=t>${d.g}</div><div class=stamp>¡CANJEADO!</div></div><div class="slider hid"><div class=sltxt>desliza para canjear ›››</div><div class=knob>🎟️</div></div>`,
+ `<p class=k>Tu regalo de hoy</p><div class=gbox><span>🎁</span></div><div class=gdots><i></i><i></i><i></i><i></i><i></i></div><p class="tip gtip">toca la caja 5 veces 🎁</p><div class="tkt tk3 hid">${d.gimg?`<img class=gi src="${d.gimg}">`:'<div style="font-size:52px">🎟️</div>'}<div class=t>${d.g}</div><div class=stamp>¡CANJEADO!</div></div><div class="slider hid"><div class=sltxt>desliza para canjear ›››</div><div class=knob>🎟️</div></div>`,
  `<div class=bigheart>❤️</div><h2 class=hand style="font-size:46px;max-width:none" data-w=.2>${hw(n<N?'Hasta mañana, '+C.para:'Feliz Navidad, '+C.para)}</h2><p class=hand style="font-size:26px" data-w=.5>${hw(n<N?'Mañana te espera otra sorpresa. Te quiero.':'Gracias por este año. Te quiero.')}</p><p class=tip>toca el corazón</p>`].filter(Boolean)}
 let cur=0,S=[],day=0,A=null,on=false;
 function openDay(i){day=i;const dn0=dt(i).getDate(),V2=dn0>=4;$('#story').classList.toggle('v2',V2);$('#story').classList.toggle('gold',V2&&SP.includes(dn0));S=(V2?slides2:slides)(i);cur=0;setO(i);on=false;if(A){A.pause();A=null}if(D[i].aud){A=new Audio(mu(i,'aud'));A.loop=true}$('#story').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#dia'+n1(i))history.pushState(null,'','#dia'+n1(i));show()}
 const n1=i=>i+1;
 function burst(n){const s=$('#sl');for(let k=0;k<n;k++){const h=document.createElement('span');h.className='heart';h.textContent=['❤️','✨','💛','🎄','⭐'][k%5];h.style.cssText=`left:${Math.random()*95}%;font-size:${18+Math.random()*26}px;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*1.5}s`;s.appendChild(h)}}
 $('#bg').innerHTML='<i class=orb></i><i class=orb></i><i class=orb></i>'+Array.from({length:14},(_,k)=>`<span class=pt style="left:${Math.random()*96}%;font-size:${12+Math.random()*16}px;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*12}s">${['✦','❤','✨','·','❄'][k%5]}</span>`).join('');
-function show(){TM.forEach(clearTimeout);TM=[];const st=$('#story'),V=st.classList.contains('v2'),PP=st.classList.contains('gold')?PG:P;
+function show(){TM.forEach(clearTimeout);TM=[];LK=0;const st=$('#story'),V=st.classList.contains('v2'),PP=st.classList.contains('gold')?PG:P;
  $('#bg').style.background=`radial-gradient(90% 60% at 50% 0,rgba(255,255,255,.18),transparent),linear-gradient(160deg,${PP[(day+cur)%PP.length].join(',')})`;
  if(V)$('#bg').style.backgroundSize='100% 100%,260% 260%';
  $('#bars').innerHTML=S.map((_,k)=>`<b class="${k<=cur?'f':''}"></b>`).join('');
@@ -509,8 +513,8 @@ function show(){TM.forEach(clearTimeout);TM=[];const st=$('#story'),V=st.classLi
  if(v)v.play().catch(()=>{v.muted=true;v.play()});
  if(V){if(cur>0){wipe();snd('whoosh')}vfx(sl);inter(sl)}if(cur===0||cur>=S.length-2)burst(24)
 }
-function go(d){if(Date.now()<LK)return;const n=cur+d;if(n<0)return;if(n>=S.length){back();return}cur=n;show()}
-function close_(){TM.forEach(clearTimeout);if(A){A.pause();A=null}on=false;$('#story').classList.remove('on');document.body.style.overflow='';grid()}
+function go(d,f){if(!f&&Date.now()<LK)return;const n=cur+d;if(n<0)return;if(n>=S.length){back();return}cur=n;show()}
+function close_(){TM.forEach(clearTimeout);LK=0;if(A){A.pause();A=null}on=false;$('#story').classList.remove('on');document.body.style.overflow='';grid()}
 $('#tr').onclick=()=>go(1);$('#tl').onclick=()=>go(-1);$('#x').onclick=back;
 function back(){location.hash.startsWith('#dia')?history.back():close_()}
 addEventListener('popstate',()=>{if($('#story').classList.contains('on')&&!location.hash.startsWith('#dia'))close_()});
